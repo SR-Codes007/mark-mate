@@ -7,15 +7,18 @@ from google import genai
 from google.genai import types
 
 app = Flask(__name__)
-app.secret_key = "super_secret_key_change_this"
+app.secret_key = os.environ.get("SECRET_KEY", "markingmating")
 
-# Paste your API key from Google AI Studio below
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyDAWRxsMPqqRT-8-4h9TG2ujyqmC0tQ9Bw")
 client = genai.Client(api_key=GEMINI_API_KEY)
 
-VALID_ID = "admin"
-VALID_PASSWORD = "1234"
-DB_PATH = "/tmp/markmate.db" if os.environ.get("VERCEL") else "Answer_Grader_Google/markmate.db"
+DB_PATH = "/tmp/markmate.db" if os.environ.get("VERCEL") else "markmate.db"
+
+# Demo accounts (You can add more students here)
+USERS = {
+    "teacher1": {"password": "1234", "role": "teacher", "name": "Prof. Sharma"},
+    "aarav":    {"password": "1234", "role": "student", "name": "Aarav"}
+}
 
 def init_db():
     with sqlite3.connect(DB_PATH) as conn:
@@ -34,33 +37,76 @@ def init_db():
 
 init_db()
 
-@app.route("/", methods=["GET", "POST"])
+# 1. Public Startup Page (shown when not logged in)
+@app.route("/")
+def startup():
+    if session.get("logged_in"):
+        if session.get("role") == "teacher":
+            return redirect(url_for("teacher_home"))
+        return redirect(url_for("student_home"))
+    return render_template("index.html")
+
+# 2. Login Page for Both Roles
+@app.route("/login", methods=["GET", "POST"])
 def login():
     error = None
+    selected_role = request.args.get("role", "teacher")
+
     if request.method == "POST":
-        entered_id = request.form.get("user_id", "").strip()
+        entered_id = request.form.get("user_id", "").strip().lower()
         entered_password = request.form.get("password", "")
-        if entered_id == VALID_ID and entered_password == VALID_PASSWORD:
+        user = USERS.get(entered_id)
+
+        if user and user["password"] == entered_password:
             session["logged_in"] = True
             session["user_id"] = entered_id
-            return redirect(url_for("home"))
+            session["role"] = user["role"]
+            session["display_name"] = user["name"]
+
+            if user["role"] == "teacher":
+                return redirect(url_for("teacher_home"))
+            return redirect(url_for("student_home"))
         else:
             error = "Invalid ID or Password. Try again."
-    return render_template("login.html", error=error)
 
-@app.route("/home")
-def home():
-    if not session.get("logged_in"):
-        return redirect(url_for("login"))
-    return render_template("home.html", user_id=session.get("user_id"))
+    return render_template("login.html", error=error, selected_role=selected_role)
+
+# 3. Teacher Dashboard (Grade & Approve Sheets)
+@app.route("/teacher")
+def teacher_home():
+    if not session.get("logged_in") or session.get("role") != "teacher":
+        return redirect(url_for("login", role="teacher"))
+    return render_template("home.html", user_name=session.get("display_name"))
+
+# 4. Student / Parent Portal (View Marks & Feedback)
+@app.route("/student")
+def student_home():
+    if not session.get("logged_in") or session.get("role") != "student":
+        return redirect(url_for("login", role="student"))
+
+    student_name = session.get("display_name")
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT * FROM grades WHERE LOWER(student_name) = LOWER(?) ORDER BY id DESC",
+            (student_name,)
+        ).fetchall()
+
+    records = []
+    for r in rows:
+        item = dict(r)
+        item["questions"] = json.loads(item["details_json"]) if item["details_json"] else []
+        records.append(item)
+
+    return render_template("student.html", student_name=student_name, records=records)
 
 @app.route("/grade", methods=["POST"])
 def grade():
-    if not session.get("logged_in"):
-        return jsonify({"error": "Unauthorized. Please log in again."}), 401
+    if not session.get("logged_in") or session.get("role") != "teacher":
+        return jsonify({"error": "Unauthorized. Teacher login required."}), 401
 
     student_file = request.files.get("student_sheet")
-    student_name = request.form.get("student_name", "").strip() or "Unnamed Student"
+    student_name = request.form.get("student_name", "").strip() or "Aarav"
     topic = request.form.get("topic", "").strip() or "General Assessment"
     answer_key_text = request.form.get("answer_key_text", "").strip()
     answer_key_file = request.files.get("answer_key_file")
@@ -71,31 +117,33 @@ def grade():
     try:
         prompt = (
             "You are MarkMate, an expert teacher's grading assistant capable of reading messy student handwriting. "
-            "Grade the Student Answer Sheet strictly according to the provided Answer Key / Rubric (or standard academic accuracy if none is provided). "
-            "Return ONLY valid JSON matching this exact schema (no markdown formatting):\n"
+            "Grade the Student Answer Sheet strictly according to the provided Answer Key / Rubric. "
+            "Return ONLY valid JSON matching this exact schema:\n"
             "{\n"
             '  "questions": [\n'
-            '    {"q_num": "Q1", "awarded": 2.0, "max": 2.0, "feedback": "Clear explanation of why marks were awarded or lost"}\n'
+            '    {"q_num": "Q1", "awarded": 2.0, "max": 2.0, "feedback": "Clear explanation"}\n'
             "  ],\n"
-            '  "weak_topics": ["Topic 1", "Topic 2"],\n'
-            '  "overall_summary": "summary of performance"\n'
+            '  "weak_topics": ["Topic 1"],\n'
+            '  "overall_summary": "Brief summary"\n'
             "}"
         )
 
         contents = [prompt]
-        student_bytes = student_file.read()
-        student_mime = student_file.mimetype or "image/jpeg"
         contents.append("Student Answer Sheet:")
-        contents.append(types.Part.from_bytes(data=student_bytes, mime_type=student_mime))
+        contents.append(types.Part.from_bytes(
+            data=student_file.read(),
+            mime_type=student_file.mimetype or "image/jpeg"
+        ))
 
         if answer_key_text:
             contents.append(f"Answer Key / Marking Rubric:\n{answer_key_text}")
 
         if answer_key_file and answer_key_file.filename != "":
-            key_bytes = answer_key_file.read()
-            key_mime = answer_key_file.mimetype or "image/jpeg"
             contents.append("Answer Key / Rubric Document:")
-            contents.append(types.Part.from_bytes(data=key_bytes, mime_type=key_mime))
+            contents.append(types.Part.from_bytes(
+                data=answer_key_file.read(),
+                mime_type=answer_key_file.mimetype or "image/jpeg"
+            ))
 
         models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
         response = None
@@ -106,9 +154,7 @@ def grade():
                 response = client.models.generate_content(
                     model=model_name,
                     contents=contents,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json"
-                    )
+                    config=types.GenerateContentConfig(response_mime_type="application/json")
                 )
                 break
             except Exception as model_err:
@@ -130,11 +176,11 @@ def grade():
 
 @app.route("/approve", methods=["POST"])
 def approve():
-    if not session.get("logged_in"):
+    if not session.get("logged_in") or session.get("role") != "teacher":
         return jsonify({"error": "Unauthorized"}), 401
 
     data = request.get_json()
-    student_name = data.get("student_name", "Unnamed Student")
+    student_name = data.get("student_name", "Aarav")
     topic = data.get("topic", "General")
     questions = data.get("questions", [])
     weak_topics = ", ".join(data.get("weak_topics", []))
@@ -152,7 +198,7 @@ def approve():
 
 @app.route("/progress", methods=["GET"])
 def progress():
-    if not session.get("logged_in"):
+    if not session.get("logged_in") or session.get("role") != "teacher":
         return jsonify({"error": "Unauthorized"}), 401
 
     with sqlite3.connect(DB_PATH) as conn:
@@ -170,7 +216,7 @@ def progress():
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("login"))
+    return redirect(url_for("startup"))
 
 if __name__ == "__main__":
     app.run(debug=True)
