@@ -3,27 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login</title>
+  <title>MarkMate - Login</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #121212; color: #e4e6eb; }
-    .login-card { background: #1e1e1e; padding: 2rem; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); border: 1px solid #2e2e2e; width: 100%; max-width: 360px; }
-    .login-card h2 { text-align: center; margin-bottom: 1.5rem; color: #ffffff; }
-    .form-group { margin-bottom: 1.25rem; }
-    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #b0b3b8; }
-    .form-group input { width: 100%; padding: 0.75rem; background-color: #2c2c2c; border: 1px solid #3e4042; border-radius: 6px; font-size: 1rem; color: #ffffff; }
-    .form-group input:focus { outline: none; border-color: #4a90e2; }
-    .error-msg { color: #ff6b6b; font-size: 0.875rem; margin-bottom: 1rem; text-align: center; }
-    .submit-btn { width: 100%; padding: 0.75rem; background-color: #3b82f6; color: #ffffff; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    .submit-btn:hover { background-color: #2563eb; }
+    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #0b1120; color: #f8fafc; padding: 1rem; }
+    .login-card { background: #161e31; padding: 2rem; border-radius: 12px; border: 1px solid #263147; width: 100%; max-width: 380px; }
+    .logo-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-bottom: 1.25rem; }
+    .logo-row img { width: 34px; height: 34px; border-radius: 8px; }
+    .logo-row span { font-size: 1.25rem; font-weight: 700; }
+    .subtitle { text-align: center; color: #94a3b8; font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.15rem; }
+    .form-group label { display: block; margin-bottom: 0.45rem; font-size: 0.85rem; color: #cbd5e1; }
+    .form-group input { width: 100%; padding: 0.75rem; background-color: #0f172a; border: 1px solid #263147; border-radius: 8px; font-size: 0.95rem; color: #ffffff; }
+    .form-group input:focus { outline: none; border-color: #4f46e5; }
+    .error-msg { color: #f87171; font-size: 0.85rem; margin-bottom: 1rem; text-align: center; }
+    .submit-btn { width: 100%; padding: 0.8rem; background: linear-gradient(90deg, #4338ca, #4f46e5); color: #ffffff; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .hint-box { margin-top: 1.25rem; padding: 0.75rem; background-color: #0f172a; border-radius: 8px; font-size: 0.78rem; color: #94a3b8; line-height: 1.5; }
+    .back-link { display: block; text-align: center; margin-top: 1rem; color: #93c5fd; font-size: 0.82rem; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="login-card">
-    <h2>Login</h2>
-    <form method="POST" action="/">
+    <div class="logo-row">
+      <img src="/static/logo.png" alt="MarkMate">
+      <span>MarkMate</span>
+    </div>
+    <p class="subtitle">
+      Sign in to {{ "Student & Parent Portal" if selected_role == "student" else "Teacher Workspace" }}
+    </p>
+
+    <form method="POST" action="/login">
       <div class="form-group">
-        <label for="user-id">ID</label>
+        <label for="user-id">User ID</label>
         <input type="text" id="user-id" name="user_id" placeholder="Enter your ID" required>
       </div>
       <div class="form-group">
@@ -37,6 +48,14 @@
 
       <button type="submit" class="submit-btn">Log In</button>
     </form>
+
+    <div class="hint-box">
+      <strong>Demo Logins:</strong><br>
+      • Teacher ID: <code>teacher1</code> | Pass: <code>1234</code><br>
+      • Student/Parent ID: <code>aarav</code> | Pass: <code>1234</code>
+    </div>
+
+    <a href="/" class="back-link">← Back to Startup Page</a>
   </div>
 </body>
 </html>
