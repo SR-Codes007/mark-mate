@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarkMate - Student & Parent Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #0b1120; color: #f8fafc; min-height: 100vh; padding-bottom: 3rem; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 2rem; border-bottom: 1px solid #1e293b; background-color: #0f172a;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-size: 1.25rem; font-weight: 700; color: #ffffff; }
+    .brand-icon { width: 36px; height: 36px; border-radius: 8px; }
+    .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+    .role-badge { background-color: #064e3b; color: #6ee7b7; border: 1px solid #059669; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .logout-btn { color: #94a3b8; border: 1px solid #334155; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; text-decoration: none; }
+
+    .container { max-width: 860px; margin: 2rem auto; padding: 0 1.25rem; }
+    .welcome-banner {
+      background-color: #161e31; border: 1px solid #263147; border-radius: 12px;
+      padding: 1.5rem; margin-bottom: 1.5rem;
+    }
+    .welcome-banner h1 { font-size: 1.4rem; margin-bottom: 0.35rem; }
+    .welcome-banner p { color: #94a3b8; font-size: 0.9rem; }
+
+    .report-card {
+      background-color: #161e31; border: 1px solid #263147; border-radius: 12px;
+      padding: 1.5rem; margin-bottom: 1.25rem;
+    }
+    .report-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #263147; padding-bottom: 0.85rem; margin-bottom: 1rem;
+    }
+    .score-pill {
+      background-color: #1e1b4b; border: 1px solid #4338ca; color: #a5b4fc;
+      padding: 0.4rem 0.9rem; border-radius: 8px; font-weight: 700; font-size: 1.05rem;
+    }
+    .weak-banner {
+      background-color: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24; padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem;
+    }
+    .q-row {
+      background-color: #0f172a; border: 1px solid #263147; border-radius: 8px;
+      padding: 0.85rem; margin-bottom: 0.65rem;
+    }
+    .q-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem; }
+    .q-fb { color: #cbd5e1; font-size: 0.85rem; line-height: 1.5; }
+    .empty-box { text-align: center; padding: 3rem 1.5rem; background-color: #161e31; border: 1px solid #263147; border-radius: 12px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand">
+      <img src="/static/logo.png" alt="MarkMate" class="brand-icon">
+      <span>MarkMate</span>
+    </div>
+    <div class="nav-right">
+      <span class="role-badge">Student / Parent View</span>
+      <a href="/logout" class="logout-btn">Log Out</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="welcome-banner">
+      <h1>Progress Report: {{ student_name }}</h1>
+      <p>View teacher-approved marks, question feedback, and topics to practice.</p>
+    </div>
+
+    {% if records %}
+      {% for r in records %}
+        <div class="report-card">
+          <div class="report-header">
+            <div>
+              <h2 style="font-size: 1.1rem; color: #ffffff;">{{ r.topic }}</h2>
+              <span style="font-size: 0.8rem; color: #94a3b8;">Approved on {{ r.created_at }}</span>
+            </div>
+            <div class="score-pill">{{ r.awarded_marks }} / {{ r.max_marks }}</div>
+          </div>
+
+          {% if r.weak_areas %}
+            <div class="weak-banner">
+              ⚠️ <strong>Recommended Study Focus:</strong> {{ r.weak_areas }}
+            </div>
+          {% endif %}
+
+          {% for q in r.questions %}
+            <div class="q-row">
+              <div class="q-head">
+                <span>{{ q.q_num }}</span>
+                <span style="color: #93c5fd;">{{ q.awarded }} / {{ q.max }} marks</span>
+              </div>
+              <p class="q-fb">{{ q.feedback }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-box">
+        <p>No graded answer sheets have been published for <strong>{{ student_name }}</strong> yet.</p>
+        <p style="font-size: 0.82rem; margin-top: 0.5rem;">Ask your teacher to grade and approve your sheet under Student Name "<strong>{{ student_name }}</strong>".</p>
+      </div>
+    {% endif %}
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarkMate - AI Grading & Progress Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #0b1120; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.1rem 2rem; border-bottom: 1px solid #1e293b; background-color: #0f172a;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-size: 1.3rem; font-weight: 700; color: #ffffff; }
+    .brand-icon { width: 36px; height: 36px; border-radius: 8px; object-fit: contain; }
+    .nav-login {
+      background-color: #1e293b; color: #93c5fd; border: 1px solid #334155;
+      padding: 0.45rem 1rem; border-radius: 8px; text-decoration: none; font-size: 0.88rem; font-weight: 600;
+    }
+
+    .hero {
+      max-width: 920px; margin: auto; padding: 3rem 1.5rem; text-align: center;
+    }
+    .pill {
+      display: inline-block; background-color: #1e1b4b; border: 1px solid #4338ca;
+      color: #a5b4fc; padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.25rem;
+    }
+    .hero h1 { font-size: 2.5rem; line-height: 1.2; margin-bottom: 1rem; color: #ffffff; }
+    .hero p { color: #94a3b8; font-size: 1.05rem; max-width: 620px; margin: 0 auto 2.5rem; line-height: 1.6; }
+
+    .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; text-align: left; }
+    @media (max-width: 720px) { .portal-grid { grid-template-columns: 1fr; } .hero h1 { font-size: 1.9rem; } }
+
+    .portal-card {
+      background-color: #161e31; border: 1px solid #263147; border-radius: 14px; padding: 2rem;
+      display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.2s, transform 0.2s;
+    }
+    .portal-card:hover { border-color: #4f46e5; transform: translateY(-3px); }
+    .portal-icon { font-size: 2rem; margin-bottom: 0.85rem; }
+    .portal-card h2 { font-size: 1.25rem; margin-bottom: 0.5rem; color: #ffffff; }
+    .portal-card p { font-size: 0.9rem; color: #94a3b8; margin-bottom: 1.5rem; line-height: 1.5; }
+
+    .btn-primary {
+      display: block; text-align: center; padding: 0.85rem; border-radius: 8px;
+      background: linear-gradient(90deg, #4338ca, #4f46e5); color: #ffffff; text-decoration: none; font-weight: 600;
+    }
+    .btn-secondary {
+      display: block; text-align: center; padding: 0.85rem; border-radius: 8px;
+      background-color: #059669; color: #ffffff; text-decoration: none; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand">
+      <img src="/static/logo.png" alt="MarkMate Logo" class="brand-icon">
+      <span>MarkMate</span>
+    </div>
+    <a href="/login" class="nav-login">Log In</a>
+  </header>
+
+  <main class="hero">
+    <span class="pill">AI Study & Grading Buddy</span>
+    <h1>Smart Answer Sheet Grading & Transparent Feedback</h1>
+    <p>Upload handwritten answer sheets for instant rubric-based grading, or log in as a student or parent to review approved marks and weak topics.</p>
+
+    <div class="portal-grid">
+      <div class="portal-card">
+        <div>
+          <div class="portal-icon">👩‍🏫</div>
+          <h2>Teacher Workspace</h2>
+          <p>Snap or upload student answer sheets, grade automatically by rubric, adjust marks, and publish approved scores.</p>
+        </div>
+        <a href="/login?role=teacher" class="btn-primary">Continue as Teacher →</a>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <div class="portal-icon">🎓</div>
+          <h2>Student & Parent Portal</h2>
+          <p>View teacher-approved test scores, question-by-question explanations, and personalized study focus areas.</p>
+        </div>
+        <a href="/login?role=student" class="btn-secondary">Continue as Student / Parent →</a>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>
