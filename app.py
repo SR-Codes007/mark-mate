@@ -9,7 +9,7 @@ from google.genai import types
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "markingmating")
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyDAWRxsMPqqRT-8-4h9TG2ujyqmC0tQ9Bw")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY_HERE")
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 DB_PATH = "/tmp/markmate.db" if os.environ.get("VERCEL") else "markmate.db"
